@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-dry/
+.wrangler/
+.dev.vars
+*.local
+.DS_Store
+coverage/
+*.log

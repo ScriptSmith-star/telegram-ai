@@ -1,0 +1,67 @@
+# ============================================================================
+# ANIMA — نمونه پیکربندی متغیرهای محیطی (فایل .dev.vars را از این نمونه بسازید)
+# هرگز فایل واقعی .dev.vars را وارد گیت نکنید.
+# مقادیر نمونه‌ی مدل‌ها باید پیش از استفاده در مستندات رسمی provider بررسی شوند.
+# ============================================================================
+
+# --- تلگرام (الزامی) ---
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_WEBHOOK_SECRET=
+TELEGRAM_OWNER_ID=
+
+# --- کلیدهای هوش مصنوعی (اختیاری — حالت Zero Cost بدون آن‌ها هم کار می‌کند) ---
+GROQ_API_KEY=
+OPENROUTER_API_KEY=
+GEMINI_API_KEY=
+# برای Workers AI فقط account_id لازم است (کلید با binding تأمین می‌شود)
+CLOUDFLARE_ACCOUNT_ID=
+
+# --- شناسه مدل‌ها (بر اساس مستندات رسمی provider بررسی و اصلاح شود) ---
+GROQ_CHAT_MODEL=llama-3.3-70b-versatile
+OPENROUTER_CHAT_MODEL=deepseek/deepseek-chat-v3-0324:free
+GEMINI_CHAT_MODEL=gemini-2.5-flash
+WORKERS_AI_CHAT_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-fast
+EMBEDDING_MODEL=bge-small-en-v1.5
+
+# --- هویت و زبان ---
+BOT_NAME=ANIMA
+BOT_LANGUAGE=fa
+DEFAULT_TIMEZONE=Asia/Tehran
+
+# --- اقتصاد هزینه ---
+ZERO_COST_MODE=true
+ALLOW_PAID_MODELS=false
+DAILY_AI_REQUEST_LIMIT=50
+DAILY_INPUT_TOKEN_LIMIT=50000
+DAILY_OUTPUT_TOKEN_LIMIT=10000
+
+# --- قابلیت‌ها ---
+ENABLE_MEMORY=true
+ENABLE_PERSONAL_MEMORY=false
+ENABLE_SEMANTIC_MEMORY=false
+ENABLE_STICKERS=true
+ENABLE_REACTIONS=true
+ENABLE_AUTONOMOUS_MODE=false
+ENABLE_MEDIA_AI=false
+ENABLE_GAMES=true
+ENABLE_WEB_SEARCH=false
+
+# --- محدودیت‌های زمینه و پاسخ ---
+MAX_CONTEXT_MESSAGES=15
+MAX_RETRIEVED_MEMORIES=5
+MAX_RESPONSE_TOKENS=180
+RAW_MESSAGE_RETENTION_HOURS=24
+DEFAULT_MEMORY_RETENTION_DAYS=30
+
+# --- شخصیت و رفتار ---
+DEFAULT_ACTIVITY_LEVEL=15
+DEFAULT_HUMOR_LEVEL=75
+DEFAULT_SARCASM_LEVEL=60
+DEFAULT_DIRECTNESS_LEVEL=75
+
+# --- داشبورد (توکن دسترسی به /api/dashboard) ---
+DASHBOARD_TOKEN=
+
+# --- سایر ---
+LOG_LEVEL=info
+ENVIRONMENT=production

@@ -1,0 +1,69 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "anima",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // آمار و لاگ ساخت‌یافته در داشبورد Cloudflare
+  "observability": { "enabled": true },
+
+  // Cron: نگهداری هر ۵ دقیقه + موتور رویا (Dream Engine) ساعت ۳:۲۰ بامداد
+  "crons": ["*/5 * * * *", "20 3 * * *"],
+
+  "vars": {
+    "BOT_NAME": "ANIMA",
+    "BOT_LANGUAGE": "fa",
+    "DEFAULT_TIMEZONE": "Asia/Tehran",
+    "ZERO_COST_MODE": "true",
+    "ALLOW_PAID_MODELS": "false",
+    "ENABLE_MEMORY": "true",
+    "ENABLE_PERSONAL_MEMORY": "false",
+    "ENABLE_SEMANTIC_MEMORY": "false",
+    "ENABLE_STICKERS": "true",
+    "ENABLE_REACTIONS": "true",
+    "ENABLE_AUTONOMOUS_MODE": "false",
+    "ENABLE_MEDIA_AI": "false",
+    "ENABLE_GAMES": "true",
+    "ENABLE_WEB_SEARCH": "false",
+    "DAILY_AI_REQUEST_LIMIT": "50",
+    "DAILY_INPUT_TOKEN_LIMIT": "50000",
+    "DAILY_OUTPUT_TOKEN_LIMIT": "10000",
+    "MAX_CONTEXT_MESSAGES": "15",
+    "MAX_RETRIEVED_MEMORIES": "5",
+    "MAX_RESPONSE_TOKENS": "180",
+    "RAW_MESSAGE_RETENTION_HOURS": "24",
+    "DEFAULT_MEMORY_RETENTION_DAYS": "30",
+    "DEFAULT_ACTIVITY_LEVEL": "15",
+    "DEFAULT_HUMOR_LEVEL": "75",
+    "DEFAULT_SARCASM_LEVEL": "60",
+    "DEFAULT_DIRECTNESS_LEVEL": "75",
+    "LOG_LEVEL": "info",
+    "ENVIRONMENT": "production"
+  },
+
+  // رابط کاربری داشبورد: public/dashboard/index.html → /dashboard/
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "none"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "ANIMA_DB",
+      "database_name": "anima-db",
+      // پس از `wrangler d1 create anima-db` این شناسه را جایگزین کنید
+      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Workers AI (اختیاری): برای فعال‌سازی این بلوک را از کامنت خارج کنید
+  // "ai": { "binding": "AI" },
+
+  // Vectorize (اختیاری، برای حافظه معنایی):
+  // "vectorize": [{ "binding": "ANIMA_VECTOR", "index_name": "anima-memory" }],
+
+  // اسرار (TELEGRAM_BOT_TOKEN، TELEGRAM_WEBHOOK_SECRET، کلیدهای AI، DASHBOARD_TOKEN)
+  // با `wrangler secret put NAME` تنظیم می‌شوند — هرگز اینجا قرار نگیرند.
+}

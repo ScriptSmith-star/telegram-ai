@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>داشبورد ANIMA</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b1020; --bg2: #111731; --card: rgba(23,30,58,.72);
+    --border: rgba(124,132,255,.18); --text: #e8ecff; --muted: #9aa3c7;
+    --purple: #8b5cf6; --cyan: #22d3ee; --green: #34d399; --red: #f87171; --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: Vazirmatn, Tahoma, sans-serif; background:
+      radial-gradient(1200px 600px at 90% -10%, rgba(139,92,246,.25), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(34,211,238,.16), transparent 55%),
+      var(--bg);
+    color: var(--text); min-height: 100vh;
+  }
+  header { padding: 18px 20px 8px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  h1 { font-size: 20px; margin: 0; background: linear-gradient(90deg, var(--purple), var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color: var(--muted); font-size: 12px; }
+  nav { display:flex; gap:8px; overflow-x:auto; padding: 10px 16px; }
+  nav button {
+    background: rgba(139,92,246,.12); color: var(--text); border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 14px; font-family: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  nav button.active { background: linear-gradient(90deg, rgba(139,92,246,.55), rgba(34,211,238,.4)); border-color: transparent; }
+  main { padding: 8px 16px 40px; max-width: 1100px; margin: 0 auto; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
+    backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .card .v { font-size: 24px; font-weight: 700; }
+  .pill { display:inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+  .pill.ok { background: rgba(52,211,153,.15); color: var(--green); }
+  .pill.warn { background: rgba(251,191,36,.15); color: var(--amber); }
+  .pill.bad { background: rgba(248,113,113,.15); color: var(--red); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  th { color: var(--muted); font-weight: 500; }
+  input, select {
+    background: rgba(0,0,0,.3); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; font-family: inherit; width: 100%;
+  }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin: 10px 0; }
+  .slider-row { display:grid; grid-template-columns: 110px 1fr 42px; gap:10px; align-items:center; margin: 7px 0; font-size: 13px; }
+  input[type=range] { accent-color: var(--purple); padding: 0; }
+  button.act {
+    background: linear-gradient(90deg, var(--purple), var(--cyan)); color:#0b1020; border:0;
+    padding: 8px 16px; border-radius: 10px; font-family: inherit; font-weight: 700; cursor: pointer;
+  }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 10px; font-family: inherit; cursor: pointer; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .section { display: none; } .section.active { display: block; }
+  .bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 8px; }
+  .bar > i { display:block; height: 100%; background: linear-gradient(90deg, var(--purple), var(--cyan)); }
+  @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } .card .v { font-size: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>داشبورد ANIMA</h1>
+    <div class="sub" id="subline">اتصال…</div>
+  </div>
+  <div class="row" style="margin:0">
+    <input id="token" type="password" placeholder="توکن دسترسی (DASHBOARD_TOKEN)" style="width:230px" />
+    <button class="act" onclick="saveToken()">اتصال</button>
+  </div>
+</header>
+<nav id="nav">
+  <button data-s="overview" class="active">نمای کلی</button>
+  <button data-s="personality">شخصیت</button>
+  <button data-s="emotions">حالات</button>
+  <button data-s="budget">بودجه</button>
+  <button data-s="providers">ارائه‌دهندگان</button>
+  <button data-s="memories">حافظه</button>
+  <button data-s="groups">گروه‌ها</button>
+  <button data-s="flags">پرچم‌ها</button>
+  <button data-s="audit">گزارش‌ها</button>
+</nav>
+<main>
+  <div id="err" class="muted" style="color:var(--red)"></div>
+
+  <section id="overview" class="section active"><div class="grid" id="ov-cards"></div></section>
+
+  <section id="personality" class="section">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><b id="p-name">—</b> <span class="muted" id="p-meta"></span></div>
+        <div class="row" style="margin:0">
+          <select id="p-mode" style="width:auto"></select>
+          <button class="ghost" onclick="saveMode()">ثبت حالت</button>
+        </div>
+      </div>
+      <div id="p-sliders"></div>
+      <div class="muted" id="p-interests"></div>
+    </div>
+  </section>
+
+  <section id="emotions" class="section"><div class="grid" id="e-cards"></div></section>
+
+  <section id="budget" class="section">
+    <div class="card" id="b-card"></div>
+  </section>
+
+  <section id="providers" class="section">
+    <div class="card">
+      <table id="pr-table"><thead><tr><th>شناسه</th><th>وضعیت</th><th>اولویت</th><th>مدل</th><th>رایگان</th><th>سلامت</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="muted" style="margin-top:8px">کلیدهای API هرگز از اینجا نمایش داده نمی‌شوند.</div>
+    </div>
+  </section>
+
+  <section id="memories" class="section">
+    <div class="card">
+      <div class="row">
+        <input id="m-q" placeholder="جستجو در خاطره‌ها…" style="flex:1" oninput="loadMemories()" />
+        <select id="m-scope" style="width:170px" onchange="loadMemories()">
+          <option value="">همهٔ scopeها</option>
+          <option>GLOBAL_CORE</option><option>GROUP</option><option>GROUP_USER</option>
+          <option>PRIVATE_USER</option><option>TEMPORARY</option>
+        </select>
+      </div>
+      <div id="m-list"></div>
+    </div>
+  </section>
+
+  <section id="groups" class="section"><div class="card" id="g-list"></div></section>
+  <section id="flags" class="section"><div class="card" id="f-list"></div></section>
+  <section id="audit" class="section"><div class="card" id="a-list"></div></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+let TOKEN = localStorage.getItem('anima_dash_token') || '';
+const MODES = ['CHILL','FRIENDLY','SARCASTIC','PLAYFUL','INTELLECTUAL','CHAOTIC','MINIMAL','SERIOUS','SUPPORTIVE','CUSTOM'];
+const TRAITS = {humor:'طنز',sarcasm:'کنایه',curiosity:'کنجکاوی',confidence:'اعتماد',friendliness:'صمیمیت',creativity:'خلاقیت',patience:'صبر',directness:'صراحت',playfulness:'بازیگوشی',introversion:'درون‌گرایی', independence:'استقلال',chaos:'آشوب',empathy:'همدلی',formality:'رسمیت'};
+const EMOS = {happiness:'خوشحالی',anger:'خشم',energy:'انرژی',curiosity:'کنجکاوی',confidence:'اعتماد',boredom:'کسالت',socialBattery:'شارژ اجتماعی',stress:'استرس',excitement:'هیجان',calmness:'آرامش',playfulness:'بازیگوشی',motivation:'انگیزه',attention:'توجه',surprise:'شگفتی'};
+
+async function api(path, opts) {
+  const res = await fetch('/api/dashboard/' + path, {
+    ...opts,
+    headers: {'content-type':'application/json', 'authorization':'Bearer ' + TOKEN, ...(opts && opts.headers || {})}
+  });
+  if (res.status === 401) { $('#err').textContent = 'توکن نادرست است.'; throw new Error('unauthorized'); }
+  if (res.status === 503) { $('#err').textContent = 'DASHBOARD_TOKEN هنوز تنظیم نشده است.'; throw new Error('unconfigured'); }
+  if (!res.ok) throw new Error('http ' + res.status);
+  return res.json();
+}
+function saveToken() { TOKEN = $('#token').value.trim(); localStorage.setItem('anima_dash_token', TOKEN); $('#err').textContent=''; boot(); }
+function fa(n) { return Number(n).toLocaleString('fa-IR'); }
+function ts(n) { return n ? new Date(n).toLocaleString('fa-IR') : '—'; }
+
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#nav button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); $('#' + b.dataset.s).classList.add('active');
+  const loaders = {overview:loadOverview, personality:loadPersonality, emotions:loadEmotions, budget:loadBudget, providers:loadProviders, memories:loadMemories, groups:loadGroups, flags:loadFlags, audit:loadAudit};
+  (loaders[b.dataset.s] || (()=>{}))().catch(()=>{});
+});
+
+async function loadOverview() {
+  const d = await api('overview');
+  $('#subline').textContent = d.bot.name + ' — ' + d.bot.environment + (d.bot.zeroCostMode ? ' — Zero Cost' : '');
+  const stateCls = s => s==='NORMAL'?'ok':(s==='ECONOMY'||s==='CRITICAL')?'warn':'bad';
+  $('#ov-cards').innerHTML = `
+    <div class="card"><h3>وضعیت ربات</h3><div class="v"><span class="pill ok">فعال</span></div><div class="muted">محاسبه: ${fa(d.stats.messages)} پیام در حافظه</div></div>
+    <div class="card"><h3>گروه‌ها</h3><div class="v">${fa(d.stats.groups)}</div></div>
+    <div class="card"><h3>درخواست AI امروز</h3><div class="v">${fa(d.stats.aiRequestsToday)}</div><div class="muted">باقی‌مانده: ${fa(d.budget.remainingRequests)}</div></div>
+    <div class="card"><h3>بودجه</h3><div class="v"><span class="pill ${stateCls(d.budget.state)}">${d.budget.state}</span></div>
+      <div class="bar"><i style="width:${Math.min(100, Math.round(100*d.budget.aiRequests/Math.max(1,d.budget.limits.aiRequests)))}%"></i></div></div>
+    <div class="card"><h3>خاطره‌ها</h3><div class="v">${fa(d.stats.memories)}</div></div>
+    <div class="card"><h3>استیکرها</h3><div class="v">${fa(d.stats.stickers)}</div></div>
+    <div class="card"><h3>حال درونی</h3><div class="v">${fa(Math.round(d.emotions.happiness))} 🙂</div><div class="muted">انرژی ${fa(Math.round(d.emotions.energy))} · شارژ ${fa(Math.round(d.emotions.socialBattery))}</div></div>
+    <div class="card"><h3>شخصیت</h3><div class="v">v${fa(d.personality.version)}</div><div class="muted">${d.personality.mode} · ${d.personality.nickname}</div></div>
+    <div class="card"><h3>ارائه‌دهنده فعال</h3><div class="v">${d.currentProvider || '—'}</div><div class="muted">${fa(d.providerCount)} مورد پیکربندی</div></div>
+    <div class="card"><h3>خطاها (امروز)</h3><div class="v">${fa(d.failedOperations)}</div></div>
+    <div class="card"><h3>توکن ورودی/خروجی</h3><div class="v" style="font-size:18px">${fa(d.stats.inputTokensToday)} / ${fa(d.stats.outputTokensToday)}</div></div>`;
+}
+
+async function loadPersonality() {
+  const d = await api('personality');
+  $('#p-name').textContent = d.dna.nickname + ' (' + d.dna.name + ')';
+  $('#p-meta').textContent = 'نسخه ' + fa(d.dna.version) + ' — ' + d.mode;
+  const sel = $('#p-mode'); sel.innerHTML = MODES.map(m => '<option'+(m===d.mode?' selected':'')+'>'+m+'</option>').join('');
+  $('#p-sliders').innerHTML = Object.entries(d.dna.traits).map(([k,v]) =>
+    '<div class="slider-row"><span>'+(TRAITS[k]||k)+'</span><input type="range" min="0" max="100" value="'+v+'" data-t="'+k+'" onchange="saveTrait(this)"><b>'+fa(v)+'</b></div>').join('');
+  $('#p-interests').textContent = 'علاقه‌مندی‌ها: ' + (d.dna.interests.join('، ') || '—');
+}
+async function saveTrait(el) {
+  await api('personality', {method:'POST', body: JSON.stringify({trait: el.dataset.t, value: Number(el.value)})});
+  el.nextElementSibling.textContent = fa(el.value);
+}
+async function saveMode() { await api('personality', {method:'POST', body: JSON.stringify({mode: $('#p-mode').value})}); loadPersonality(); }
+
+async function loadEmotions() {
+  const d = await api('emotions');
+  $('#e-cards').innerHTML = Object.entries(d.emotions).map(([k,v]) =>
+    '<div class="card"><h3>'+(EMOS[k]||k)+'</h3><div class="v">'+fa(Math.round(v))+'</div><div class="bar"><i style="width:'+Math.round(v)+'%"></i></div></div>').join('');
+}
+
+async function loadBudget() {
+  const d = await api('budget');
+  $('#b-card').innerHTML = '<b>بودجه ' + d.date + '</b> — <span class="pill '+(d.state==='NORMAL'?'ok':'warn')+'">'+d.state+'</span>' +
+    '<table style="margin-top:10px"><tr><th>شاخص</th><th>مصرف</th><th>سقف</th></tr>' +
+    '<tr><td>درخواست</td><td>'+fa(d.aiRequests)+'</td><td>'+fa(d.limits.aiRequests)+'</td></tr>' +
+    '<tr><td>توکن ورود</td><td>'+fa(d.inputTokens)+'</td><td>'+fa(d.limits.inputTokens)+'</td></tr>' +
+    '<tr><td>توکن خروج</td><td>'+fa(d.outputTokens)+'</td><td>'+fa(d.limits.outputTokens)+'</td></tr></table>' +
+    '<div class="muted" style="margin-top:8px">این سقف‌ها مکمل محدودیت‌های سمت provider هستند، جایگزین آن‌ها نیستند.</div>' +
+    (d.events && d.events.length ? '<div class="muted" style="margin-top:6px">آخرین تغییرات: ' + d.events.slice(0,3).map(e=>e.from_state+'→'+e.to_state).join(' · ') + '</div>' : '');
+}
+
+async function loadProviders() {
+  const d = await api('providers');
+  const tb = $('#pr-table tbody');
+  tb.innerHTML = d.providers.map(p => {
+    const open = p.health && p.health.circuitOpenUntil > Date.now();
+    const cls = open ? 'bad' : (p.health && p.health.consecutiveFailures > 0 ? 'warn' : 'ok');
+    const label = open ? 'مدار باز' : (p.health ? fa(p.health.consecutiveFailures) + ' شکست' : '—');
+    return '<tr><td>'+p.id+'</td><td>'+(p.enabled?'فعال':'غیرفعال')+'</td><td>'+fa(p.priority)+'</td><td>'+(p.model||'—')+'</td>' +
+      '<td>'+(p.freeEligible?'<span class="pill ok">تأیید</span>':'<span class="pill warn">نیاز تأیید</span>')+'</td>' +
+      '<td><span class="pill '+cls+'">'+label+'</span></td>' +
+      '<td><button class="ghost" onclick="toggleProvider(\\''+p.id+'\\','+(p.enabled?'false':'true')+')">'+(p.enabled?'غیرفعال':'فعال')+'</button> ' +
+      (p.freeEligible?'':'<button class="ghost" onclick="approveFree(\\''+p.id+'\\')">تأیید رایگان</button>')+'</td></tr>';
+  }).join('') || '<tr><td colspan="7">موردی ثبت نشده — کلیدهای API را تنظیم کنید.</td></tr>';
+}
+async function toggleProvider(id, enabled) { await api('providers',{method:'POST',body:JSON.stringify({id, enabled: enabled==='true'})}); loadProviders(); }
+async function approveFree(id) { await api('providers',{method:'POST',body:JSON.stringify({id, freeEligible:true})}); loadProviders(); }
+
+async function loadMemories() {
+  const q = encodeURIComponent($('#m-q').value || '');
+  const scope = encodeURIComponent($('#m-scope').value || '');
+  const d = await api('memories?q='+q+'&scope='+scope);
+  $('#m-list').innerHTML = '<table><tr><th>متن</th><th>نوع</th><th>مهمیت</th><th></th></tr>' +
+    d.memories.map(m => '<tr><td style="max-width:420px">'+m.content.slice(0,140)+'</td><td>'+m.type+'<br><span class="muted">'+m.scope+'</span></td><td>'+fa(Math.round(m.importance*100))+'%</td>' +
+      '<td><button class="ghost" onclick="delMemory(\\''+m.id+'\\')">حذف</button></td></tr>').join('') +
+    '</table><div class="muted">کل: '+fa(d.total)+'</div>';
+}
+async function delMemory(id) { if(!confirm('این خاطره حذف شود؟')) return; await api('memories/'+id,{method:'DELETE'}); loadMemories(); }
+
+async function loadGroups() {
+  const d = await api('groups');
+  $('#g-list').innerHTML = '<table><tr><th>گروه</th><th>فعال</th><th>یادگیری</th><th>خودمختار</th><th>آخرین فعالیت</th></tr>' +
+    d.groups.map(g => '<tr><td>'+(g.title||g.id)+'</td><td>'+(g.enabled?'✅':'⛔')+'</td><td>'+(g.enabled&&g.consent?'✅':'⛔')+'</td><td>'+(g.autonomous?'✅':'⛔')+'</td><td>'+ts(g.lastActivityAt)+'</td></tr>').join('') +
+    '</table>' || '<div class="muted">گروهی ثبت نشده.</div>';
+}
+
+async function loadFlags() {
+  const d = await api('flags');
+  const rows = Object.entries(d.features).map(([k,v]) => row(k, v));
+  const custom = Object.entries(d.flags).map(([k,v]) => row(k, v));
+  function row(k,v){ return '<div class="row" style="justify-content:space-between"><span>'+k+'</span><button class="ghost" onclick="toggleFlag(\\''+k+'\\','+(v?'false':'true')+')">'+(v?'روشن':'خاموش')+'</button></div>'; }
+  $('#f-list').innerHTML = (rows.join('') + custom.join('')) || '<div class="muted">موردی نیست.</div>';
+}
+async function toggleFlag(name, enabled) { await api('flags',{method:'POST',body:JSON.stringify({name, enabled: enabled==='true'})}); loadFlags(); }
+
+async function loadAudit() {
+  const d = await api('audit');
+  $('#a-list').innerHTML = '<table><tr><th>زمان</th><th>عمل</th><th>هدف</th><th>جزئیات</th></tr>' +
+    d.entries.map(e => '<tr><td>'+ts(e.created_at)+'</td><td>'+e.action+'</td><td>'+(e.target||'—')+'</td><td class="muted">'+(e.detail||'')+'</td></tr>').join('') + '</table>';
+}
+
+async function boot() {
+  if (!TOKEN) { $('#subline').textContent = 'توکن را وارد کنید.'; return; }
+  try { await loadOverview(); } catch (e) { /* auth errors already surfaced */ }
+}
+$('#token').value = TOKEN;
+boot();
+</script>
+</body>
+</html>
