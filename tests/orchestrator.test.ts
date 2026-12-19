@@ -6,6 +6,7 @@ import type { CommandDeps, CommandEvent } from '../src/telegram/commands';
 import { handleCommand } from '../src/telegram/commands';
 import { createLogger } from '../src/observability/logs';
 import { resolveRole } from '../src/security/permissions';
+import { dateKey } from '../src/utils/time';
 
 const logger = createLogger('error');
 
@@ -292,7 +293,9 @@ describe('orchestrator end-to-end (Persian fixtures)', () => {
       return new Response('{}');
     }) as typeof fetch;
     const h = await harness(counting, { DAILY_AI_REQUEST_LIMIT: '1' });
-    await h.app.db.bumpBudget(new Date().toISOString().slice(0, 10), { aiRequests: 1 });
+    // seed the budget row on the SAME date key the budget manager uses
+    // (default timezone is Asia/Tehran — a plain UTC date drifts after 20:30 UTC)
+    await h.app.db.bumpBudget(dateKey(Date.now(), h.app.config.timezone), { aiRequests: 1 });
 
     const result = await h.orch.handleEvent(privateEvent({ text: 'خسته نباشی' }));
     expect(result.handled).toBe(true);
